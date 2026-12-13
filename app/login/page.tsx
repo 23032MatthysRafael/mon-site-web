@@ -1,3 +1,4 @@
+import { login, register } from "@/lib/auth";
 import Field from "@/components/Field";
 import Button from "@/components/Button";
 
@@ -8,7 +9,7 @@ export default function LoginPage() {
         Connexion
       </h1>
 
-      <form className="flex flex-col gap-4">
+      <form action={login} className="flex flex-col gap-4">
         <Field
           label="Identifiant (Email) :"
           className="flex flex-col gap-1 font-medium dark:text-slate-200"
@@ -29,12 +30,22 @@ export default function LoginPage() {
           required
         />
 
-        <Button
-          type="submit"
-          className="mt-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition"
-        >
-          Se connecter
-        </Button>
+        <div className="flex gap-3 mt-2">
+          <Button
+            type="submit"
+            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition"
+          >
+            Se connecter
+          </Button>
+
+          <Button
+            type="submit"
+            formAction={register}
+            className="flex-1 bg-slate-600 hover:bg-slate-700 text-white font-semibold py-2 px-4 rounded-lg transition"
+          >
+            S'inscrire
+          </Button>
+        </div>
       </form>
     </section>
   );

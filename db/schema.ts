@@ -9,9 +9,10 @@ export const tasksTable = pgTable("tasks", {
 
 
 export const postsTable = pgTable("posts", {
-  id: uuid().defaultRandom().primaryKey(),
-  title: text().notNull(),
-  content: text().notNull(),
+  id: uuid("id").defaultRandom().primaryKey(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 

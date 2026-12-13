@@ -1,4 +1,5 @@
-import { editPost, getPost } from "@/lib/blog";
+import { getCurrentUser } from "@/lib/auth";
+import { getPost, editPost } from "@/lib/blog";
 import Field from "@/components/Field";
 import Button from "@/components/Button";
 
@@ -7,11 +8,20 @@ type EditPostPageProps = {
 };
 
 export default async function EditBlogPostPage(props: EditPostPageProps) {
-  const id = Number((await props.params).id);
+  const user = await getCurrentUser();
+  if (!user) {
+    return (
+      <p className="max-w-xl mx-auto mt-8 p-6 text-center text-red-600 font-semibold">
+        Vous devez être connecté pour modifier un article.
+      </p>
+    );
+  }
+
+  const { id } = await props.params;
   const post = await getPost(id);
 
   if (!post) {
-    return <p className="p-6">Article introuvable.</p>;
+    return <p className="text-center mt-8">Article introuvable.</p>;
   }
 
   return (
@@ -21,10 +31,10 @@ export default async function EditBlogPostPage(props: EditPostPageProps) {
       </h1>
 
       <form action={editPost} className="flex flex-col gap-4">
-        <input type="hidden" name="id" value={id} />
+        <input type="hidden" name="id" value={post.id} />
 
         <Field
-          label="Titre :"
+          label="Titre de l'article :"
           className="flex flex-col gap-1 font-medium dark:text-slate-200"
           inputClassName="p-2 rounded border border-slate-300 dark:border-slate-600 dark:bg-slate-900 dark:text-white"
           type="text"
@@ -48,7 +58,7 @@ export default async function EditBlogPostPage(props: EditPostPageProps) {
           type="submit"
           className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg"
         >
-          Enregistrer les modifications
+          Enregistrer
         </Button>
       </form>
     </section>

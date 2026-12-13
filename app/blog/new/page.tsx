@@ -1,10 +1,24 @@
+import { getCurrentUser } from "@/lib/auth";
 import { createPost } from "@/lib/blog";
 import Field from "@/components/Field";
 import Button from "@/components/Button";
 
-export default function NewBlogPostPage() {
+export default async function NewBlogPostPage() {
+  const user = await getCurrentUser();
+
+  if (!user) {
+    return (
+      <p className="max-w-xl mx-auto mt-8 p-6 text-center text-red-600 font-semibold">
+        Vous devez être connecté pour publier un article.
+      </p>
+    );
+  }
+
   return (
     <section className="max-w-xl mx-auto mt-8 p-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800">
+      <p className="text-sm text-slate-500 mb-2">
+        Connecté en tant que : {user}
+      </p>
       <h1 className="text-2xl font-bold mb-6 dark:text-white">
         Nouvel article
       </h1>

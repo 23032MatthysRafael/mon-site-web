@@ -40,7 +40,7 @@ export default async function BlogPage() {
                 Modifier
               </Link>
 
-              <form action={deletePost.bind(null, id)}>
+              <form action={deletePost.bind(null, post.id)}>
                 <Button
                   type="submit"
                   className="text-sm bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded"
