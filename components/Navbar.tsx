@@ -24,6 +24,14 @@ export default function Navbar() {
               Blog
             </Link>
           </li>
+          <li>
+            <Link
+              href="/login"
+              className="bg-blue-600 hover:bg-blue-500 px-3 py-1 rounded-md"
+            >
+              Connexion
+            </Link>
+          </li>
         </ul>
       </nav>
     </header>
