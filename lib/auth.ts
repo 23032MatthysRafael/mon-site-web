@@ -1,3 +1,5 @@
+"use server";
+
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createHmac, timingSafeEqual } from "crypto";
@@ -7,6 +9,10 @@ import { db } from "@/db";
 import { usersTable } from "@/db/schema";
 
 const COOKIE_NAME = "session";
+
+export type AuthState = {
+  error?: string;
+} | null;
 
 function sign(value: string): string {
   const secret = process.env.SECRET;
@@ -28,17 +34,24 @@ function verify(signedValue: string): string | null {
   return value;
 }
 
-export async function register(form: FormData) {
-  "use server";
+export async function register(
+  _prevState: AuthState,
+  form: FormData
+): Promise<AuthState> {
+
   const loginValue = String(form.get("login") ?? "").trim();
   const password = String(form.get("password") ?? "");
-  if (!loginValue || !password) return;
+  if (!loginValue || !password) {
+    return { error: "Veuillez remplir tous les champs." };
+  }
 
   const existing = await db
     .select()
     .from(usersTable)
     .where(eq(usersTable.login, loginValue));
-  if (existing.length > 0) return;
+  if (existing.length > 0) {
+    return { error: "Cet identifiant est déjà utilisé." };
+  }
 
   const hashedPassword = await bcrypt.hash(password, 10);
   await db.insert(usersTable).values({
@@ -56,21 +69,31 @@ export async function register(form: FormData) {
   redirect("/blog");
 }
 
-export async function login(form: FormData) {
-  "use server";
+export async function login(
+  _prevState: AuthState,
+  form: FormData
+): Promise<AuthState> {
+
+
   const loginValue = String(form.get("login") ?? "").trim();
   const password = String(form.get("password") ?? "");
-  if (!loginValue || !password) return;
+  if (!loginValue || !password) {
+    return { error: "Veuillez remplir tous les champs." };
+  }
 
   const users = await db
     .select()
     .from(usersTable)
     .where(eq(usersTable.login, loginValue));
   const user = users[0];
-  if (!user) return;
+  if (!user) {
+    return { error: "Identifiant ou mot de passe incorrect." };
+  }
 
   const valid = await bcrypt.compare(password, user.password);
-  if (!valid) return;
+  if (!valid) {
+    return { error: "Identifiant ou mot de passe incorrect." };
+  }
 
   const cookieStore = await cookies();
   cookieStore.set(COOKIE_NAME, sign(user.login), {
@@ -83,7 +106,8 @@ export async function login(form: FormData) {
 }
 
 export async function logout() {
-  "use server";
+
+
   const cookieStore = await cookies();
   cookieStore.delete(COOKIE_NAME);
   redirect("/login");
